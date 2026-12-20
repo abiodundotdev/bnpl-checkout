@@ -1,0 +1,35 @@
+spring:
+  application:
+    name: bnpl-checkout
+  datasource:
+    url: jdbc:postgresql://localhost:5432/bnpl
+    username: bnpl
+    password: bnpl
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+      properties:
+        enable.idempotence: true
+    consumer:
+      group-id: bnpl-checkout
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      properties:
+        isolation.level: read_committed
+    listener:
+      ack-mode: record
+
+bnpl:
+  customer-limit: 500000
+  max-order-amount: 250000
+  merchant-discount-rate: 0.04
+  events-topic: bnpl.plan-events
+  payments-topic: payments.received
